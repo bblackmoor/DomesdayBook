@@ -1,0 +1,76 @@
+.domesday-intro {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: .65rem 1.25rem;
+}
+
+.domesday-intro p:first-child {
+    margin-block-start: 0;
+}
+
+.domesday-intro > img {
+    border: 1px solid var(--rpg-rule);
+}
+
+.domesday :is(input, select, textarea) {
+    max-inline-size: 100%;
+    border: 1px solid var(--rpg-rule);
+    border-radius: .2rem;
+    padding: .15rem .35rem;
+    background: var(--rpg-paper);
+    color: var(--rpg-text);
+    font: inherit;
+    line-height: 1.4;
+}
+
+.domesday :is(input, select, textarea):focus-visible,
+.domesday-table:focus-visible {
+    outline: 2px solid var(--rpg-blue);
+    outline-offset: 1px;
+}
+
+.domesday input[readonly],
+.domesday textarea[readonly] {
+    background: var(--rpg-stripe);
+}
+
+.domesday :is(.number, .readonly-number) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.domesday textarea {
+    display: block;
+    inline-size: min(100%, 68ch);
+    margin-block: .4rem;
+    resize: vertical;
+}
+
+.domesday hr {
+    border: 0;
+    border-top: 1px solid var(--rpg-rule);
+    margin-block: 1.5rem;
+}
+
+.domesday-table {
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+
+.domesday-table table {
+    border-collapse: collapse;
+    inline-size: 100%;
+    min-inline-size: 35rem;
+}
+
+.domesday-table td {
+    vertical-align: top;
+    border: 1px solid var(--rpg-rule);
+    padding: .28rem .5rem;
+    font-size: .9rem;
+}
+
+.domesday-table tr:nth-child(even) {
+    background: var(--rpg-stripe);
+}

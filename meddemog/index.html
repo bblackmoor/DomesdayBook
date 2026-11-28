@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="author" content="Brandon Blackmoor">
+    <title>The Domesday Book</title>
+    <link rel="icon" type="image/png" href="images/rpglibrary-icon.png">
+    <link rel="stylesheet" href="_styles/rpglibrary.css">
+    <link rel="stylesheet" href="_styles/meddemog.css?v=20261125">
+    <script defer src="_libraries/meddemog.js?v=portable"></script>
+</head>
+<body class="rpg-standalone" onload="initialize();">
+    <header class="rpg-site-header" data-rpg-library-only hidden>
+        <div class="rpg-site-inner">
+            <a class="rpg-brand" href="https://www.rpglibrary.org/">
+                <img src="images/rpglibrary-icon.png" alt="" width="52" height="52">
+                <span>RPG Library</span>
+            </a>
+            <nav aria-label="RPG Library navigation">
+                <a href="https://www.rpglibrary.org/index.php?title=Tools">Tools</a>
+            </nav>
+        </div>
+    </header>
+    <main id="content" class="rpg-content domesday">
+        <h1>The Domesday Book</h1>
+        <div class="domesday-intro">
+            <img src="images/monk_scr.gif" alt="A medieval scribe" width="100" height="70">
+            <div>
+                <p>Estimate the population, settlements, and trades of a medieval realm.</p>
+                <p>Penned by <a href="mailto:bblackmoor@blackgate.net">Brandon Blackmoor</a>, based on <a href="https://damnelfpress.wordpress.com/wp-content/uploads/2018/11/medieval-demographics-made-easy.pdf">Medieval Demographics Made Easy</a> by S. John Ross.</p>
+                <p><a href="https://www.nationalarchives.gov.uk/explore-the-collection/explore-by-time-period/medieval/domesday/"><em>Here is subscribed the inquisition of lands as the barons of the king have made inquiry into them...</em></a></p>
+            </div>
+        </div>
+        <noscript><p>Enable JavaScript to use the calculator.</p></noscript>
+
+<form name="formDomesday" action="#" onsubmit="return false;">
+      <h2>
+         Land Mass
+      </h2>
+
+      <p>
+         <label>Kingdom name <input type="text" name="kingdom_name" value="this kingdom" size="15" oninput="kingdomName();"></label>
+      </p>
+      <p>
+         <label>Population density <input type="text" inputmode="decimal" name="population_density" class="number" value="28.96" size="7" oninput="setDensityOverride(true);"> people per km².</label>
+         <button type="button" aria-label="Reset population density" onclick="setDensityOverride(false);">Reset</button>
+      </p>
+      <p>
+         <label>Agricultural carrying capacity <input type="text" inputmode="decimal" name="agricultural_capacity" class="number" value="69.5" size="7" oninput="populationCalc();"></label>
+         people per km² of cultivated land.
+      </p>
+      <p>
+         <input type="text" name="kingdom_001" value="This kingdom" class="readonly" readonly="readonly" size="15" /> occupies <input type="text" name="kingdomarea_km2" aria-label="Land area in square kilometers" class="number" value="780" size="15" oninput="hexareaCalc();" /> km<sup>2&nbsp;</sup> (<input type="text" name="kingdomhexes" value="0" class="readonly-number" readonly="readonly" size="8" onfocus="hexareaCalc();" /> hexes, each <input type="text" name="hexwidth_km" aria-label="Hex width in kilometers" class="number" value="30" size="5" oninput="hexareaCalc();" /> km across and roughly <input type="text" name="hexarea_km2" value="0" class="readonly-number" readonly="readonly" size="8" onfocus="hexareaCalc();" /> km<sup>2</sup> in area). Roughly <input type="text" name="arable_percent" value="0" class="readonly-number" readonly="readonly" size="3" onfocus="hexareaCalc();" /> of this is cultivated land, or <input type="text" name="arable_km2" value="0" class="readonly-number" readonly="readonly" size="8" onfocus="hexareaCalc();" /> km<sup>2</sup>. The remaining <input type="text" name="wilderness_km2" value="0" class="readonly-number" readonly="readonly" size="8" onfocus="hexareaCalc();" /> km<sup>2</sup> is divided among wilderness, rivers, lakes, and the like.
+      </p>
+
+      <p id="land_requirement" hidden role="status">The population needs more cultivated land than the realm has at this carrying capacity.</p>
+
+      <h2>
+         Population
+      </h2>
+      <p>
+         <label>Trade network
+           <select name="trade_network" onchange="populationCalc();">
+             <option value="low">Low trade</option>
+             <option value="established" selected>Established trade</option>
+             <option value="high">High trade</option>
+           </select>
+         </label>
+         <button type="button" onclick="setKingdomRolls(true);">Reroll kingdom</button>
+         <button type="button" onclick="setKingdomRolls(false);">Use kingdom averages</button>
+         <output id="kingdom_roll_mode" aria-live="polite">Using averages.</output>
+      </p>
+      <p>
+         <input type="text" name="kingdom_002" value="This kingdom" class="readonly" readonly="readonly" size="15" /> 's population is approximately <input type="text" name="pop_kingdom" value="0" class="readonly-number" readonly="readonly" size="14" onfocus="populationCalc();" /> persons.
+      </p>
+      <p>
+         <input type="text" name="pop_hermits" value="0" class="readonly-number" readonly="readonly" size="12" onfocus="populationCalc();" /> residents are isolated or itinerant.<br />
+         <input type="text" name="pop_villages" value="0" class="readonly-number" readonly="readonly" size="12" onfocus="populationCalc();" /> residents live in <input type="text" name="num_villages" value="0" class="readonly-number" readonly="readonly" size="8" onfocus="populationCalc();" /> villages.<br />
+         <input type="text" name="pop_towns" value="0" class="readonly-number" readonly="readonly" size="12" onfocus="populationCalc();" /> residents live in <input type="text" name="num_towns" value="0" class="readonly-number" readonly="readonly" size="8" onfocus="populationCalc();" /> towns.<br />
+         <input type="text" name="pop_cities" value="0" class="readonly-number" readonly="readonly" size="12" onfocus="populationCalc();" /> residents live in <input type="text" name="num_cities" value="0" class="readonly-number" readonly="readonly" size="8" onfocus="populationCalc();" /> cities.<br />
+         <input type="text" name="pop_bigcities" value="0" class="readonly-number" readonly="readonly" size="12" onfocus="populationCalc();" /> residents live in <input type="text" name="num_bigcities" value="0" class="readonly-number" readonly="readonly" size="8" onfocus="populationCalc();" /> big cities.
+      </p>
+      <p>Urban share <output id="urban_share">—</output></p>
+      <p>Ranked cities, including big cities <output id="ranked_cities">—</output></p>
+      <p id="ranked_towns_row" hidden>Ranked towns <output id="ranked_towns">—</output></p>
+      <details>
+         <summary>Settlement assumptions</summary>
+         <p>Established and high trade use 2,500 people per town. Low trade continues the city ranking into town sizes. Realms with no cities use the same approach to estimate market towns. The village estimate uses 175 people per village, with about 2% of rural residents living outside villages.</p>
+      </details>
+      <p>
+         The estimated distance between villages is <input type="text" name="dist_villages" aria-label="Estimated distance between villages in kilometers" value="0" class="readonly-number" readonly="readonly" size="8" onfocus="populationCalc();" /> km, based on cultivated land.<br />
+         The average distance between towns is  <input type="text" name="dist_towns" value="0" class="readonly-number" readonly="readonly" size="8" onfocus="populationCalc();" /> km.<br />
+         The average distance between cities (including big cities) is  <input type="text" name="dist_cities" value="0" class="readonly-number" readonly="readonly" size="8" onfocus="populationCalc();" /> km.
+      </p>
+      <p>
+         <label>Continent population <input type="number" name="continent_population" class="number" min="0" step="1" oninput="universityCalc();"></label>
+         supports an estimated <input type="text" name="num_universities" aria-label="Estimated universities on the continent" value="—" class="readonly-number" readonly size="5"> universities.
+         Enter the total population of the continent for this estimate.
+      </p>
+      <p>
+         <input type="text" name="kingdom_004" value="This kingdom" class="readonly" readonly="readonly" size="15" /> supports <input type="text" name="num_livestock" value="0" class="readonly-number" readonly="readonly" size="9" onfocus="populationCalc();" /> head of livestock:<br />
+         <input type="text" name="num_fowl" value="0" class="readonly-number" readonly="readonly" size="15" onfocus="populationCalc();" /> fowl (e.g. chickens, geese, ducks).<br />
+         <input type="text" name="num_meat" value="0" class="readonly-number" readonly="readonly" size="15" onfocus="populationCalc();" /> dairy and meat animals (e.g. cows, goats, pigs, sheep).
+      </p>
+      <p>
+        <select name="cities" aria-label="About settlements" onchange="cityDesc();">
+          <option value="Large population centers of any scale are the result of traffic. Coastlines, navigable rivers and overland trade-routes form a criss-crossing pattern of trade-arteries, and the towns and cities grow along those lines. The larger the artery, the larger the town. And where several large arteries converge, you have a city. Villages are scattered densely through the country between the larger settlements." selected="selected">
+            About settlements...
+          </option>
+          <option value="Villages range from 20 to 999 people and typically have 50 to 300 residents. Most kingdoms will have thousands of them. Villages are agrarian communities within the safe folds of civilization. They provide the basic source of food and land-stability in a feudal system. Usually, a village that supports orchards (instead of grainfields) is called a 'hamlet.' Occasionally, game writers use the term to apply to a very small village, regardless of what food it produces.">
+            About villages...
+          </option>
+          <option value="Towns range in population from 1,000 to 7,999 people, with a typical population of about 2,500. Culturally, these are the equivalent to the smaller American cities that line the interstates. Cities and towns tend to have walls only if they are frequently threatened.">
+            About towns...
+          </option>
+          <option value="Cities range from 8,000 to 11,999 people. A typical large kingdom will have only a few cities in this population range. Centers of scholarly pursuits (the Universities) tend to be in cities of this size, with only the rare exception thriving in a Big City.">
+            About cities...
+          </option>
+          <option value="Big cities range from 12,000-100,000 people. Some exceptional cities exceed this scale. Some historical examples include London (25,000-40,000), Paris (50,000-80,000), Genoa (75,000-100,000), and Venice (100,000+). Moscow in the 15th century had a population in excess of 200,000!">
+            About big cities...
+          </option>
+        </select><br />
+        <textarea name="city_text" readonly="readonly" cols="70" rows="7">Large population centers of any scale are the result of traffic. Coastlines, navigable rivers and overland trade-routes form a criss-crossing pattern of trade-arteries, and the towns and cities grow along those lines. The larger the artery, the larger the town. And where several large arteries converge, you have a city. Villages are scattered densely through the country between the larger settlements.</textarea><br />
+      </p>
+      <h2>
+         Castles and Fortifications
+      </h2>
+      <p>
+         The inhabitants of <input type="text" name="kingdom_005" value="this kingdom" class="readonly" readonly="readonly" size="15" /> have been building castles for the last <input type="text" name="age_kingdom" aria-label="Age of the kingdom in years" class="number" value="300" size="5" onkeyup="castleCalc();" onblur="castleCalc();" /> years.
+       </p>
+       <p>
+         There are approximately <input type="text" name="num_allcastles" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="castleCalc();" /> standing fortifications in <input type="text" name="kingdom_006" value="this kingdom" class="readonly" readonly="readonly" size="15" />.
+       </p>
+       <p>
+         <input type="text" name="num_castles" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="castleCalc();" /> castles are in active use.<br />
+         <input type="text" name="num_ruins" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="castleCalc();" /> castles are ruined or abandoned.
+       </p>
+       <p>
+         <input type="text" name="num_civcastles" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="castleCalc();" /> castles are located in settled areas.<br />
+         <input type="text" name="num_wildcastles" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="castleCalc();" /> castles are located in remote areas, unsettled areas, or wilderness.
+       </p>
+       <p>
+         (All numbers are approximate, particularly where ruins and wilderness are concerned.)
+       </p>
+      <h2>
+         Towns and Cities
+      </h2>
+      <p>
+         A settlement (e.g. <select name="pop_city" aria-label="Settlement type" onchange="businessAutoCalc();">
+          <option value="30">
+            tiny village
+          </option>
+          <option value="100">
+            small village
+          </option>
+          <option value="700">
+            village
+          </option>
+          <option value="1000">
+            small town
+          </option>
+          <option value="5000" selected="selected">
+            town
+          </option>
+          <option value="7500">
+            large town
+          </option>
+          <option value="10000">
+            city
+          </option>
+          <option value="40000">
+            big city
+          </option>
+          <option value="150000">
+            huge city
+          </option>
+        </select>) in <input type="text" name="kingdom_007" value="this kingdom" class="readonly" readonly="readonly" size="15" /> with a population of <input type="text" name="pop_business" aria-label="Settlement population" class="number" value="2000" size="15" oninput="businessCalc();" /> will occupy roughly <input type="text" name="citysize_km2" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> km<sup>2</sup> (<input type="text" name="citysize_acres" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> acres). It has about <input type="text" name="settlement_dwellings" aria-label="Estimated dwellings" value="—" class="readonly-number" readonly size="8"> dwellings and
+         <input type="text" name="settlement_buildings" aria-label="Estimated building range" value="—" class="readonly-number" readonly size="15"> buildings in total, based on about three people per dwelling.
+      </p>
+      <p>
+        <label>Urban crowding
+          <select name="urban_density" onchange="businessCalc();">
+            <option value="75">Sparse (75 people per hectare)</option>
+            <option value="150" selected>Typical (150 people per hectare)</option>
+            <option value="300">Crowded (300 people per hectare)</option>
+            <option value="roll">Roll density</option>
+          </select>
+        </label>
+        <label><input type="checkbox" name="vary_support" onchange="businessCalc();"> Vary business support values</label>
+        <button type="button" name="reroll_settlement" onclick="setSettlementRolls(true);" disabled>Reroll settlement</button>
+        <button type="button" name="reset_settlement" onclick="setSettlementRolls(false);" disabled>Reset settlement rolls</button>
+        <output id="settlement_roll_mode" aria-live="polite">Using standard values.</output>
+      </p>
+      <p>
+        A settlement this size with
+        <select name="thug_zeal" aria-label="Law enforcement activity" onchange="businessCalc();" onblur="businessCalc();">
+          <option value=".25">
+            little to no
+          </option>
+          <option value=".5">
+            indifferent
+          </option>
+          <option value=".75">
+            undependable
+          </option>
+          <option value="1" selected="selected">
+            typical
+          </option>
+          <option value="1.5">
+            zealous
+          </option>
+          <option value="2">
+            oppressive
+          </option>
+          <option value="3">
+            tyrannical
+          </option>
+        </select>
+        law enforcement will probably have <input type="text" name="num_thugs" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" onblur="businessCalc();" /> armed agents of the ruling authority (guardsmen, watchmen, etc.).
+      </p>
+      <p>
+        This settlement will probably have the following businesses and services available. (A percentage chance is indicated where no certainty exists.)
+      </p>
+      <p>
+        <label><input type="checkbox" name="include_magic_shops" checked onchange="businessCalc();"> Estimate magic shops</label>
+        for arcane supplies. The estimate for places of worship assumes a dominant faith.
+      </p>
+
+      <div class="domesday-table" role="region" aria-label="Settlement trades" tabindex="0">
+      <table>
+        <tr>
+          <td>
+            <input type="text" name="num_apothecaries" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Apothecaries
+          </td>
+          <td>
+            <input type="text" name="num_fishmongers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Fishmongers
+          </td>
+          <td>
+            <input type="text" name="num_priests" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Priests
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_bakers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Bakers
+          </td>
+          <td>
+            <input type="text" name="num_furriers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Furriers
+          </td>
+          <td>
+            <input type="text" name="num_pursemakers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Pursemakers
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_barbers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Barbers
+          </td>
+          <td>
+            <input type="text" name="num_glovemakers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Glovemakers
+          </td>
+          <td>
+            <input type="text" name="num_roofers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Roofers
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_bathers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Bathers
+          </td>
+          <td>
+            <input type="text" name="num_harnessmakers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Harness-Makers
+          </td>
+          <td>
+            <input type="text" name="num_ropemakers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Ropemakers
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_beersellers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Beer-Sellers
+          </td>
+          <td>
+            <input type="text" name="num_hatmakers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Hatmakers
+          </td>
+          <td>
+            <input type="text" name="num_rugmakers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Rugmakers
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_blacksmiths" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Blacksmiths
+          </td>
+          <td>
+            <input type="text" name="num_haymerchants" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Hay Merchants
+          </td>
+          <td>
+            <input type="text" name="num_saddlers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Saddlers
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_bleachers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Bleachers
+          </td>
+          <td>
+            <input type="text" name="num_illuminators" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Illuminators
+          </td>
+          <td>
+            <input type="text" name="num_scabbardmakers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Scabbardmakers
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_bookbinders" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Bookbinders
+          </td>
+          <td>
+            <input type="text" name="num_inns" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Inns
+          </td>
+          <td>
+            <input type="text" name="num_sculptors" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Sculptors
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_booksellers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Booksellers
+          </td>
+          <td>
+            <input type="text" name="num_jewelers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Jewelers
+          </td>
+          <td>
+            <input type="text" name="num_shoemakers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Shoemakers
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_bucklemakers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Buckle Makers
+          </td>
+          <td>
+            <input type="text" name="num_lawyers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Lawyers/Advocates
+          </td>
+          <td>
+            <input type="text" name="num_spicemerchants" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Spice Merchants
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_butchers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Butchers
+          </td>
+          <td>
+            <input type="text" name="num_locksmiths" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Locksmiths
+          </td>
+          <td>
+            <input type="text" name="num_tailors" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Tailors
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_carpenters" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Carpenters
+          </td>
+          <td>
+            <input type="text" name="num_maidservants" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Maidservants
+          </td>
+          <td>
+            <input type="text" name="num_tanners" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Tanners
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_chandlers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Chandlers
+          </td>
+          <td>
+            <input type="text" name="num_masons" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Masons
+          </td>
+          <td>
+            <input type="text" name="num_taverns" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Taverns/Restaurants
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_chickenbutchers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Chicken Butchers
+          </td>
+          <td>
+            <input type="text" name="num_mercers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Mercers
+          </td>
+          <td>
+            <input type="text" name="num_watercarriers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Watercarriers
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_clergy" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Clergy
+          </td>
+          <td>
+            <input type="text" name="num_nobles" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Noble Households
+          </td>
+          <td>
+            <input type="text" name="num_weavers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Weavers
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_coopers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Coopers
+          </td>
+          <td>
+            <input type="text" name="num_oldclothes" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Old-Clothes
+          </td>
+          <td>
+            <input type="text" name="num_winesellers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Wine-Sellers
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_copyists" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Copyists
+          </td>
+          <td>
+            <input type="text" name="num_painters" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Painters
+          </td>
+          <td>
+            <input type="text" name="num_woodcarvers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Woodcarvers
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_cutlers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Cutlers
+          </td>
+          <td>
+            <input type="text" name="num_pastrycooks" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Pastrycooks
+          </td>
+          <td>
+            <input type="text" name="num_woodsellers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Woodsellers
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_doctors" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" aria-label="Licensed doctors" /> Licensed Doctors
+          </td>
+          <td>
+            <input type="text" name="num_plasterers" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="businessCalc();" /> Plasterers
+          </td>
+          <td>
+            <input type="text" name="num_all_doctors" aria-label="Doctors (all, including licensed)" value="—" class="readonly-number" readonly size="5"> Doctors (all, including licensed)
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <input type="text" name="num_magicshops" aria-label="Magic Shops" value="—" class="readonly-number" readonly size="5"> Magic Shops
+          </td>
+          <td>
+            <input type="text" name="num_worship" aria-label="Places of Worship" value="—" class="readonly-number" readonly size="5"> Places of Worship
+          </td>
+          <td></td>
+        </tr>
+      </table>
+      </div>
+
+      <hr>
+
+      <p>
+        Revised 2026-11-27 by <a href="mailto:bblackmoor@blackgate.net">Brandon Blackmoor</a><br />
+        Based on <a href="https://damnelfpress.wordpress.com/wp-content/uploads/2018/11/medieval-demographics-made-easy.pdf" target="_top">Medieval Demographics Made Easy</a> by <a href="mailto:sjohn@cumberlandgames.com">S. John Ross</a>
+      </p>
+    </form>
+
+    </main>
+    <footer class="rpg-site-footer" data-rpg-library-only hidden>
+        <nav class="rpg-site-inner" aria-label="Site information">
+            <a href="https://www.rpglibrary.org/index.php?title=RPG_Library:About">About RPG Library</a>
+            <a href="https://www.rpglibrary.org/index.php?title=RPG_Library:Privacy_policy">Privacy policy</a>
+        </nav>
+    </footer>
+</body>
+</html>
