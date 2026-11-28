@@ -244,8 +244,10 @@ function populationCalc()
   else if (extraChance > 0)
   {
     const percent = Math.round(extraChance * 100);
-    const chance = percent === 0 ? "<1%" : percent === 100 ? ">99%" : percent + "%";
-    universityResult = universities > 0 ? universityResult + " + " + chance : chance;
+    const chance = percent === 0 ? "less than a 1%" : percent === 100 ? "more than a 99%" : "a " + percent + "%";
+    universityResult = universities > 0
+      ? universityResult + " plus " + chance + " chance of one more"
+      : chance + " chance of one";
   }
   form.num_universities.value = universityResult;
   const livestock = Math.floor(population * 2.2);
