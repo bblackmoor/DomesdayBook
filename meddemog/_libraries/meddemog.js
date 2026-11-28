@@ -59,6 +59,13 @@ function roundTo(value, places)
   return Number(value.toFixed(places));
 }
 
+const resultNumberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+
+function formatResult(value)
+{
+  return Number.isFinite(value) ? resultNumberFormat.format(value) : value;
+}
+
 function hexareaCalc()
 {
   const form = document.formDomesday;
@@ -66,8 +73,8 @@ function hexareaCalc()
   const hexArea = Math.sqrt(3) / 2 * width ** 2;
   const landArea = nonnegativeNumber(form.kingdomarea_km2.value);
   const hexCount = hexArea > 0 ? landArea / hexArea : 0;
-  form.hexarea_km2.value = Number.isFinite(hexArea) ? roundTo(hexArea, 2) : 0;
-  form.kingdomhexes.value = Number.isFinite(hexCount) ? roundTo(hexCount, hexCount < 1 ? 1 : 0) : 0;
+  form.hexarea_km2.value = formatResult(Number.isFinite(hexArea) ? roundTo(hexArea, 2) : 0);
+  form.kingdomhexes.value = formatResult(Number.isFinite(hexCount) ? roundTo(hexCount, hexCount < 1 ? 1 : 0) : 0);
   populationCalc();
 }
 
@@ -190,45 +197,45 @@ function populationCalc()
   const urbanPopulation = cityPopulation + bigCityPopulation + settlements.townPopulation;
   const spacing = (area, count) => count > 1 ? roundTo(Math.sqrt(area / count), 1) : "N/A";
 
-  form.pop_kingdom.value = population;
-  form.arable_km2.value = roundTo(cultivatedLand, 2);
-  form.wilderness_km2.value = roundTo(landArea - cultivatedLand, 2);
+  form.pop_kingdom.value = formatResult(population);
+  form.arable_km2.value = formatResult(roundTo(cultivatedLand, 2));
+  form.wilderness_km2.value = formatResult(roundTo(landArea - cultivatedLand, 2));
   form.arable_percent.value = (landArea ? Math.round(100 * (cultivatedLand / landArea)) : 0) + "%";
-  form.pop_hermits.value = settlements.isolatedPopulation;
-  form.pop_villages.value = settlements.villagePopulation;
-  form.num_villages.value = settlements.villageCount;
-  form.pop_towns.value = settlements.townPopulation;
-  form.num_towns.value = settlements.townCount;
-  form.pop_cities.value = cityPopulation;
-  form.num_cities.value = cities.length;
-  form.pop_bigcities.value = bigCityPopulation;
-  form.num_bigcities.value = bigCities.length;
-  form.dist_villages.value = spacing(cultivatedLand, settlements.villageCount);
-  form.dist_towns.value = spacing(landArea, settlements.townCount);
-  form.dist_cities.value = spacing(landArea, settlements.cities.length);
+  form.pop_hermits.value = formatResult(settlements.isolatedPopulation);
+  form.pop_villages.value = formatResult(settlements.villagePopulation);
+  form.num_villages.value = formatResult(settlements.villageCount);
+  form.pop_towns.value = formatResult(settlements.townPopulation);
+  form.num_towns.value = formatResult(settlements.townCount);
+  form.pop_cities.value = formatResult(cityPopulation);
+  form.num_cities.value = formatResult(cities.length);
+  form.pop_bigcities.value = formatResult(bigCityPopulation);
+  form.num_bigcities.value = formatResult(bigCities.length);
+  form.dist_villages.value = formatResult(spacing(cultivatedLand, settlements.villageCount));
+  form.dist_towns.value = formatResult(spacing(landArea, settlements.townCount));
+  form.dist_cities.value = formatResult(spacing(landArea, settlements.cities.length));
 
   if (form.density_mode)
   {
-    form.density_km2.value = roundTo(density, 2);
+    form.density_km2.value = formatResult(roundTo(density, 2));
   }
 
   if (form.population_density || form.density_mode)
   {
     document.getElementById("land_requirement").hidden = requiredLand <= landArea;
     document.getElementById("kingdom_roll_mode").value = random ? "Using rolled values." : "Using averages.";
-    document.getElementById("ranked_cities").value = settlements.cities.map(size => size.toLocaleString()).join(" · ") || "None";
+    document.getElementById("ranked_cities").value = settlements.cities.map(formatResult).join(" · ") || "None";
     document.getElementById("ranked_towns_row").hidden = !settlements.rankedTowns.length;
-    document.getElementById("ranked_towns").value = settlements.rankedTowns.map(size => size.toLocaleString()).join(" · ");
+    document.getElementById("ranked_towns").value = settlements.rankedTowns.map(formatResult).join(" · ");
     document.getElementById("urban_share").value = population ? roundTo(100 * urbanPopulation / population, 1) + "%" : "0%";
   }
 
   const universityEstimate = roundOrPercent(population / 27300000);
-  form.num_universities.value = population > 0 && universityEstimate === "0%" ? "<1%" : universityEstimate;
+  form.num_universities.value = formatResult(population > 0 && universityEstimate === "0%" ? "<1%" : universityEstimate);
   const livestock = Math.floor(population * 2.2);
   const fowl = Math.floor(livestock * 0.68);
-  form.num_livestock.value = livestock;
-  form.num_fowl.value = fowl;
-  form.num_meat.value = livestock - fowl;
+  form.num_livestock.value = formatResult(livestock);
+  form.num_fowl.value = formatResult(fowl);
+  form.num_meat.value = formatResult(livestock - fowl);
   castleCalc();
 }
 
@@ -334,10 +341,10 @@ function businessCalc()
   const variedSupport = random && supportsVariation;
   // Ross's percentage adjustment simplifies to a support multiplier of 4d4 / 10.
   const supportFactor = () => variedSupport ? rollDice(random, 4, 4) / 10 : 1;
-  const estimate = (support) => hasPopulation ? roundOrPercent(population / support) : "—";
+  const estimate = (support) => hasPopulation ? formatResult(roundOrPercent(population / support)) : "—";
 
-  form.citysize_km2.value = hasPopulation ? (area < 1 ? Math.ceil(area * 100) / 100 : Math.ceil(area * 10) / 10) : "—";
-  form.citysize_acres.value = hasPopulation ? Math.ceil(area * 1000000 / 4046.8564224) : "—";
+  form.citysize_km2.value = formatResult(hasPopulation ? (area < 1 ? Math.ceil(area * 100) / 100 : Math.ceil(area * 10) / 10) : "—");
+  form.citysize_acres.value = formatResult(hasPopulation ? Math.ceil(area * 1000000 / 4046.8564224) : "—");
   form.num_thugs.value = estimate(150 / Number(form.thug_zeal.value));
   form.num_clergy.value = estimate(40);
   form.num_nobles.value = estimate(200);
@@ -356,9 +363,9 @@ function businessCalc()
   if (form.settlement_dwellings)
   {
     const dwellings = Math.round(population / 3);
-    form.settlement_dwellings.value = hasPopulation ? dwellings : "—";
+    form.settlement_dwellings.value = formatResult(hasPopulation ? dwellings : "—");
     form.settlement_buildings.value = hasPopulation && dwellings > 0
-      ? dwellings + "–" + (2 * dwellings)
+      ? formatResult(dwellings) + "–" + formatResult(2 * dwellings)
       : form.settlement_dwellings.value;
     form.num_all_doctors.value = estimate(350 * medicalSupportFactor);
     form.num_magicshops.value = form.include_magic_shops.checked ? estimate(magicShopSupport) : "—";
@@ -385,11 +392,19 @@ function businessCalc()
 
 function castleCalc()
 {
-  document.formDomesday.num_ruins.value = Math.round((document.formDomesday.pop_kingdom.value / 5000000) * (Math.sqrt(nonnegativeNumber(document.formDomesday.age_kingdom.value))));
-  document.formDomesday.num_castles.value = Math.round(document.formDomesday.pop_kingdom.value / 50000);
-  document.formDomesday.num_allcastles.value = parseInt(document.formDomesday.num_castles.value) + parseInt(document.formDomesday.num_ruins.value);
-  document.formDomesday.num_civcastles.value = Math.round(document.formDomesday.num_allcastles.value * .75);
-  document.formDomesday.num_wildcastles.value = parseInt(document.formDomesday.num_allcastles.value) - parseInt(document.formDomesday.num_civcastles.value);
+  const form = document.formDomesday;
+  const population = nonnegativeNumber(form.pop_kingdom.value);
+  const age = nonnegativeNumber(form.age_kingdom.value);
+  const ruins = Math.round((population / 5000000) * Math.sqrt(age));
+  const castles = Math.round(population / 50000);
+  const fortifications = castles + ruins;
+  const settled = Math.round(fortifications * .75);
+
+  form.num_ruins.value = formatResult(ruins);
+  form.num_castles.value = formatResult(castles);
+  form.num_allcastles.value = formatResult(fortifications);
+  form.num_civcastles.value = formatResult(settled);
+  form.num_wildcastles.value = formatResult(fortifications - settled);
 }
 
 function initialize()
