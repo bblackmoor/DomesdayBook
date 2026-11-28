@@ -182,6 +182,7 @@ function populationCalc()
   const random = kingdomRollSeed === null ? null : seededRandom(kingdomRollSeed);
   const densityRoll = random ? rollDice(random, 6, 4) : 15;
   const developmentRoll = random ? Math.min(rollDice(random, 1, 8), 5) : 3.75;
+  const universityRoll = random ? rollDice(random, 2, 6) : 7;
   const density = kingdomDensity(form, densityRoll, developmentRoll);
   const landArea = nonnegativeNumber(form.kingdomarea_km2.value);
   const estimatedPopulation = Math.round(density * landArea);
@@ -229,8 +230,9 @@ function populationCalc()
     document.getElementById("urban_share").value = population ? roundTo(100 * urbanPopulation / population, 1) + "%" : "0%";
   }
 
-  const universityEstimate = roundOrPercent(population / 27300000);
-  form.num_universities.value = formatResult(population > 0 && universityEstimate === "0%" ? "<1%" : universityEstimate);
+  const areaPerUniversity = 88000 + universityRoll * 1000;
+  const universityEstimate = roundOrPercent(landArea / areaPerUniversity);
+  form.num_universities.value = formatResult(landArea > 0 && universityEstimate === "0%" ? "<1%" : universityEstimate);
   const livestock = Math.floor(population * 2.2);
   const fowl = Math.floor(livestock * 0.68);
   form.num_livestock.value = formatResult(livestock);
