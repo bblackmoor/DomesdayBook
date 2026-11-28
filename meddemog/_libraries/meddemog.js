@@ -215,28 +215,14 @@ function populationCalc()
     document.getElementById("urban_share").value = population ? roundTo(100 * urbanPopulation / population, 1) + "%" : "0%";
   }
 
-  universityCalc();
+  const universityEstimate = roundOrPercent(population / 27300000);
+  form.num_universities.value = population > 0 && universityEstimate === "0%" ? "<1%" : universityEstimate;
   const livestock = Math.floor(population * 2.2);
   const fowl = Math.floor(livestock * 0.68);
   form.num_livestock.value = livestock;
   form.num_fowl.value = fowl;
   form.num_meat.value = livestock - fowl;
   castleCalc();
-}
-
-function universityCalc()
-{
-  var form = document.formDomesday;
-  if (!form.continent_population)
-  {
-    form.num_universities.value = Math.floor(form.pop_kingdom.value / 27300000) || 0;
-    return;
-  }
-
-  var population = form.continent_population.valueAsNumber;
-  form.num_universities.value = Number.isSafeInteger(population) && population >= 0
-    ? Math.floor(population / 27300000)
-    : "—";
 }
 
 function cityDesc()

@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" href="images/rpglibrary-icon.png">
     <link rel="stylesheet" href="_styles/rpglibrary.css">
     <link rel="stylesheet" href="_styles/meddemog.css?v=20261127">
-    <script defer src="_libraries/meddemog.js?v=portable"></script>
+    <script defer src="_libraries/meddemog.js?v=kingdom-universities"></script>
 </head>
 <body class="rpg-standalone" onload="initialize();">
     <header class="rpg-site-header" data-rpg-library-only hidden>
@@ -88,9 +88,7 @@
          The average distance between cities (including big cities) is  <input type="text" name="dist_cities" value="0" class="readonly-number" readonly="readonly" size="8" onfocus="populationCalc();" /> km.
       </p>
       <p>
-         <label>Continent population <input type="number" name="continent_population" class="number" min="0" step="1" oninput="universityCalc();"></label>
-         supports an estimated <input type="text" name="num_universities" aria-label="Estimated universities on the continent" value="—" class="readonly-number" readonly size="5"> universities.
-         Enter the total population of the continent for this estimate.
+         Universities in the kingdom <input type="text" name="num_universities" aria-label="Estimated universities in the kingdom" value="—" class="readonly-number" readonly size="5">. A percentage shows the chance of having one.
       </p>
       <p>
          <input type="text" name="kingdom_004" value="This kingdom" class="readonly" readonly="readonly" size="15" /> supports <input type="text" name="num_livestock" value="0" class="readonly-number" readonly="readonly" size="9" onfocus="populationCalc();" /> head of livestock:<br />
