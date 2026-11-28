@@ -41,9 +41,16 @@ function rollDice(random, count, sides)
   return total;
 }
 
+function parseNumericInput(value)
+{
+  const text = String(value).trim();
+  const groupedDecimal = /^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d*)?$/;
+  return Number(groupedDecimal.test(text) ? text.replace(/,/g, "") : text);
+}
+
 function nonnegativeNumber(value)
 {
-  const number = Number(value);
+  const number = parseNumericInput(value);
   return Number.isFinite(number) && number >= 0 ? number : 0;
 }
 
@@ -209,9 +216,9 @@ function populationCalc()
   {
     document.getElementById("land_requirement").hidden = requiredLand <= landArea;
     document.getElementById("kingdom_roll_mode").value = random ? "Using rolled values." : "Using averages.";
-    document.getElementById("ranked_cities").value = settlements.cities.map(size => size.toLocaleString()).join(", ") || "None";
+    document.getElementById("ranked_cities").value = settlements.cities.map(size => size.toLocaleString()).join(" · ") || "None";
     document.getElementById("ranked_towns_row").hidden = !settlements.rankedTowns.length;
-    document.getElementById("ranked_towns").value = settlements.rankedTowns.map(size => size.toLocaleString()).join(", ");
+    document.getElementById("ranked_towns").value = settlements.rankedTowns.map(size => size.toLocaleString()).join(" · ");
     document.getElementById("urban_share").value = population ? roundTo(100 * urbanPopulation / population, 1) + "%" : "0%";
   }
 
@@ -315,7 +322,7 @@ function businessCalc()
 {
   const form = document.formDomesday;
   const rawPopulation = form.pop_business.value.trim();
-  const population = Number(rawPopulation);
+  const population = parseNumericInput(rawPopulation);
   const hasPopulation = rawPopulation !== "" && Number.isFinite(population) && population >= 0;
   const random = settlementRollSeed === null ? null : seededRandom(settlementRollSeed);
   const densityRolls = random ? Array.from({length: 7}, () => rollDice(random, 1, 4)).sort((a, b) => a - b) : null;

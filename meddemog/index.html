@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" href="images/rpglibrary-icon.png">
     <link rel="stylesheet" href="_styles/rpglibrary.css">
     <link rel="stylesheet" href="_styles/meddemog.css?v=20261127">
-    <script defer src="_libraries/meddemog.js?v=kingdom-universities"></script>
+    <script defer src="_libraries/meddemog.js?v=grouped-numbers"></script>
 </head>
 <body class="rpg-standalone" onload="initialize();">
     <header class="rpg-site-header" data-rpg-library-only hidden>
@@ -76,8 +76,10 @@
          <input type="text" name="pop_bigcities" value="0" class="readonly-number" readonly="readonly" size="12" onfocus="populationCalc();" /> residents live in <input type="text" name="num_bigcities" value="0" class="readonly-number" readonly="readonly" size="8" onfocus="populationCalc();" /> big cities.
       </p>
       <p>Urban share <output id="urban_share">—</output></p>
-      <p>Ranked cities, including big cities <output id="ranked_cities">—</output></p>
-      <p id="ranked_towns_row" hidden>Ranked towns <output id="ranked_towns">—</output></p>
+      <p>Estimated city populations (largest first)<br>
+         <output id="ranked_cities">—</output></p>
+      <p id="ranked_towns_row" hidden>Estimated town populations (largest first)<br>
+         <output id="ranked_towns">—</output></p>
       <details>
          <summary>Settlement assumptions</summary>
          <p>Established and high trade use 2,500 people per town. Low trade continues the city ranking into town sizes. Realms with no cities use the same approach to estimate market towns. The village estimate uses 175 people per village, with about 2% of rural residents living outside villages.</p>
@@ -119,7 +121,7 @@
          Castles and Fortifications
       </h2>
       <p>
-         The inhabitants of <input type="text" name="kingdom_005" value="this kingdom" class="readonly" readonly="readonly" size="15" /> have been building castles for the last <input type="text" name="age_kingdom" aria-label="Age of the kingdom in years" class="number" value="300" size="5" onkeyup="castleCalc();" onblur="castleCalc();" /> years.
+         The inhabitants of <input type="text" name="kingdom_005" value="this kingdom" class="readonly" readonly="readonly" size="15" /> have been building castles for the last <input type="text" name="age_kingdom" aria-label="Age of the kingdom in years" class="number" value="300" size="5" oninput="castleCalc();" onblur="castleCalc();" /> years.
        </p>
        <p>
          There are approximately <input type="text" name="num_allcastles" value="0" class="readonly-number" readonly="readonly" size="5" onfocus="castleCalc();" /> standing fortifications in <input type="text" name="kingdom_006" value="this kingdom" class="readonly" readonly="readonly" size="15" />.
