@@ -18,6 +18,7 @@ const minimumTownPopulation = 1000;
 const minimumCityPopulation = 8000;
 const minimumBigCityPopulation = 12000;
 let kingdomRollSeed = null;
+let extraUniversityRoll = null;
 let hasDensityOverride = false;
 let settlementRollSeed = null;
 
@@ -81,6 +82,7 @@ function hexareaCalc()
 function setKingdomRolls(roll)
 {
   kingdomRollSeed = roll ? Math.floor(Math.random() * 2 ** 32) : null;
+  extraUniversityRoll = roll ? Math.random() : null;
   populationCalc();
 }
 
@@ -231,8 +233,21 @@ function populationCalc()
   }
 
   const areaPerUniversity = 88000 + universityRoll * 1000;
-  const universityEstimate = roundOrPercent(landArea / areaPerUniversity);
-  form.num_universities.value = formatResult(landArea > 0 && universityEstimate === "0%" ? "<1%" : universityEstimate);
+  const universityEstimate = landArea / areaPerUniversity;
+  const universities = Math.floor(universityEstimate);
+  const extraChance = universityEstimate - universities;
+  let universityResult = formatResult(universities);
+  if (extraUniversityRoll !== null)
+  {
+    universityResult = formatResult(universities + (extraUniversityRoll < extraChance ? 1 : 0));
+  }
+  else if (extraChance > 0)
+  {
+    const percent = Math.round(extraChance * 100);
+    const chance = percent === 0 ? "<1%" : percent === 100 ? ">99%" : percent + "%";
+    universityResult = universities > 0 ? universityResult + " + " + chance : chance;
+  }
+  form.num_universities.value = universityResult;
   const livestock = Math.floor(population * 2.2);
   const fowl = Math.floor(livestock * 0.68);
   form.num_livestock.value = formatResult(livestock);
