@@ -1,24 +1,14 @@
-.domesday-intro {
-    display: flex;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: .65rem 1.25rem;
+.domesday {
+    --domesday-field-background: light-dark(#fff, #303941);
+    --domesday-field-border: light-dark(#61778c, #879eaf);
 }
 
-.domesday-intro p:first-child {
-    margin-block-start: 0;
-}
-
-.domesday-intro > img {
-    border: 1px solid var(--rpg-rule);
-}
-
-.domesday :is(input, select, textarea) {
+.domesday :is(input:not([type="checkbox"]), select, textarea) {
     max-inline-size: 100%;
-    border: 1px solid var(--rpg-rule);
+    border: 1px solid var(--domesday-field-border);
     border-radius: .2rem;
     padding: .15rem .35rem;
-    background: var(--rpg-paper);
+    background: var(--domesday-field-background);
     color: var(--rpg-text);
     font: inherit;
     line-height: 1.4;
@@ -30,8 +20,19 @@
     outline-offset: 1px;
 }
 
-.domesday input[readonly],
+.domesday input[readonly] {
+    border-color: transparent;
+    background: transparent;
+}
+
+.domesday :is(input[readonly], output) {
+    color: var(--rpg-blue);
+    font-weight: 600;
+}
+
 .domesday textarea[readonly] {
+    border-color: transparent;
+    border-inline-start: 3px solid var(--rpg-rule);
     background: var(--rpg-stripe);
 }
 
