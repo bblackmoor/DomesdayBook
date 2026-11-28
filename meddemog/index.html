@@ -92,6 +92,10 @@
       <p>
          Universities in the kingdom <input type="text" name="num_universities" aria-label="Estimated universities in the kingdom" value="—" class="readonly-number" readonly size="5">. A percentage shows the chance of having one.
       </p>
+      <details>
+         <summary>University assumptions</summary>
+         <p>The estimate uses the kingdom’s land area. <strong>Use kingdom averages</strong> assumes one university per 95,000 km². <strong>Reroll kingdom</strong> uses one university per (88,000 + 2d6 × 1,000) km², giving a range of 90,000 to 100,000 km² per university.</p>
+      </details>
       <p>
          <input type="text" name="kingdom_004" value="This kingdom" class="readonly" readonly="readonly" size="15" /> supports <input type="text" name="num_livestock" value="0" class="readonly-number" readonly="readonly" size="9" onfocus="populationCalc();" /> head of livestock:<br />
          <input type="text" name="num_fowl" value="0" class="readonly-number" readonly="readonly" size="15" onfocus="populationCalc();" /> fowl (e.g. chickens, geese, ducks).<br />
